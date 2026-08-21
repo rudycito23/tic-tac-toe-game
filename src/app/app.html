@@ -1,5 +1,30 @@
 <div class="min-h-screen flex flex-col items-center justify-center gap-8">
   <h1 class="text-center text-3xl font-bold">{{ title() }}</h1>
+  <div class="flex items-center gap-4 text-sm">
+    <label class="flex items-center gap-2 cursor-pointer">
+      <input
+        type="checkbox"
+        class="w-4 h-4 cursor-pointer"
+        [checked]="vsComputer()"
+        (change)="onVsComputerToggle($event)"
+      />
+      Play vs Computer
+    </label>
+    @if (vsComputer()) {
+      <label class="flex items-center gap-2">
+        Difficulty:
+        <select
+          class="neumorphic-pressed rounded-lg px-2 py-1 cursor-pointer"
+          [value]="aiDifficulty()"
+          (change)="onDifficultyChange($event)"
+        >
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </label>
+    }
+  </div>
   <div class="flex justify-center gap-4 w-[min(90vw,90vh,28rem)] mx-auto">
     <app-player-card
       mark="X"
@@ -9,6 +34,7 @@
     <app-player-card
       mark="O"
       [(name)]="playerOName"
+      [locked]="vsComputer()"
       [active]="board.currentTurn() === 'O' && !board.isGameOver()"
     />
   </div>
@@ -25,6 +51,8 @@
   <app-board
     #board
     [disabled]="!readyToPlay()"
+    [vsComputer]="vsComputer()"
+    [aiDifficulty]="aiDifficulty()"
     (gameWon)="onGameWon($event)"
     (gameDraw)="onGameDraw()"
   />

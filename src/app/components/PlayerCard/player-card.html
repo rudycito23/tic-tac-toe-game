@@ -7,11 +7,15 @@
   [class.ring-red-700]="active() && mark() === 'O'"
 >
   <span class="text-sm font-semibold">Player {{ mark() === 'X' ? '1' : '2' }} ({{ mark() }})</span>
-  <input
-    type="text"
-    placeholder="Enter name"
-    class="w-full text-center bg-transparent border-b border-gray-400 focus:outline-none px-2 py-1"
-    [value]="name()"
-    (input)="onNameInput($event)"
-  />
+  @if (locked()) {
+    <span class="w-full text-center px-2 py-1 font-medium">{{ name() }}</span>
+  } @else {
+    <input
+      type="text"
+      placeholder="Enter name"
+      class="w-full text-center bg-transparent border-b border-gray-400 focus:outline-none px-2 py-1"
+      [value]="name()"
+      (input)="onNameInput($event)"
+    />
+  }
 </div>

@@ -1,19 +1,12 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal } from '@angular/core';
 import type { Mark } from '../../models/mark';
+import { getWinner } from '../../models/win-lines';
+import { getAiMove, type Difficulty } from '../../ai/tic-tac-toe-ai';
 import { Visuals } from '../Visuals/visuals';
 import { Modal } from '../Modal/modal';
 import { ConfirmModal } from '../ConfirmModal/confirm-modal';
 
-const WIN_LINES: readonly (readonly [number, number, number])[] = [
-  [0, 1, 2],
-  [3, 4, 5],
-  [6, 7, 8],
-  [0, 3, 6],
-  [1, 4, 7],
-  [2, 5, 8],
-  [0, 4, 8],
-  [2, 4, 6],
-];
+const AI_MOVE_DELAY_MS = 500;
 
 @Component({
   imports: [Visuals, Modal, ConfirmModal],
@@ -23,6 +16,8 @@ const WIN_LINES: readonly (readonly [number, number, number])[] = [
 })
 export class Board {
   readonly disabled = input<boolean>(false);
+  readonly vsComputer = input<boolean>(false);
+  readonly aiDifficulty = input<Difficulty>('medium');
   readonly gameWon = output<'X' | 'O'>();
   readonly gameDraw = output<void>();
 
@@ -30,17 +25,7 @@ export class Board {
   readonly currentTurn = signal<'X' | 'O'>('X');
   protected readonly pendingIndex = signal<number | null>(null);
 
-  protected readonly winner = computed<Mark>(() => {
-    const cells = this.cells();
-
-    for (const [a, b, c] of WIN_LINES) {
-      if (cells[a] && cells[a] === cells[b] && cells[a] === cells[c]) {
-        return cells[a];
-      }
-    }
-
-    return null;
-  });
+  protected readonly winner = computed<Mark>(() => getWinner(this.cells()));
 
   protected readonly isDraw = computed(
     () => !this.winner() && this.cells().every((cell) => cell !== null),
@@ -48,8 +33,23 @@ export class Board {
 
   readonly isGameOver = computed(() => this.winner() !== null || this.isDraw());
 
+  constructor() {
+    effect(() => {
+      const isAiTurn =
+        this.vsComputer() && this.currentTurn() === 'O' && !this.isGameOver() && !this.disabled();
+
+      if (!isAiTurn) {
+        return;
+      }
+
+      setTimeout(() => this.placeAiMove(), AI_MOVE_DELAY_MS);
+    });
+  }
+
   protected playCell(index: number): void {
-    if (this.disabled() || this.cells()[index] || this.winner()) {
+    const isHumansTurn = !this.vsComputer() || this.currentTurn() === 'X';
+
+    if (this.disabled() || this.cells()[index] || this.winner() || !isHumansTurn) {
       return;
     }
 
@@ -62,8 +62,27 @@ export class Board {
       return;
     }
 
-    const mark = this.currentTurn();
+    this.placeMark(index, this.currentTurn());
+    this.pendingIndex.set(null);
+  }
 
+  protected cancelPlacement(): void {
+    this.pendingIndex.set(null);
+  }
+
+  private placeAiMove(): void {
+    const isStillAiTurn =
+      this.vsComputer() && this.currentTurn() === 'O' && !this.isGameOver() && !this.disabled();
+
+    if (!isStillAiTurn) {
+      return;
+    }
+
+    const index = getAiMove(this.cells(), 'O', this.aiDifficulty());
+    this.placeMark(index, 'O');
+  }
+
+  private placeMark(index: number, mark: 'X' | 'O'): void {
     this.cells.update((cells) => {
       const next = [...cells];
       next[index] = mark;
@@ -71,7 +90,6 @@ export class Board {
     });
 
     this.currentTurn.set(mark === 'X' ? 'O' : 'X');
-    this.pendingIndex.set(null);
 
     const winner = this.winner();
     if (winner) {
@@ -79,10 +97,6 @@ export class Board {
     } else if (this.isDraw()) {
       this.gameDraw.emit();
     }
-  }
-
-  protected cancelPlacement(): void {
-    this.pendingIndex.set(null);
   }
 
   reset(): void {

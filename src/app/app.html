@@ -1,5 +1,48 @@
-<div class="min-h-screen flex flex-col items-center justify-center gap-6">
-  <h1 class="text-center text-3xl font-bold">Hello, {{ title() }}</h1>
-  <app-board />
+<div class="min-h-screen flex flex-col items-center justify-center gap-8">
+  <h1 class="text-center text-3xl font-bold">{{ title() }}</h1>
+  <div class="flex justify-center gap-4 w-[min(90vw,90vh,28rem)] mx-auto">
+    <app-player-card
+      mark="X"
+      [(name)]="playerXName"
+      [active]="board.currentTurn() === 'X' && !board.isGameOver()"
+    />
+    <app-player-card
+      mark="O"
+      [(name)]="playerOName"
+      [active]="board.currentTurn() === 'O' && !board.isGameOver()"
+    />
+  </div>
+  @if (!readyToPlay()) {
+    <p class="text-sm text-gray-500">Enter both player names to start the game</p>
+  }
+  <app-scoreboard
+    [playerXName]="playerXName()"
+    [playerOName]="playerOName()"
+    [xWins]="xWins()"
+    [oWins]="oWins()"
+    [draws]="draws()"
+  />
+  <app-board
+    #board
+    [disabled]="!readyToPlay()"
+    (gameWon)="onGameWon($event)"
+    (gameDraw)="onGameDraw()"
+  />
+  <div class="flex gap-4">
+    <button
+      type="button"
+      class="neumorphic-raised hover:neumorphic-pressed active:neumorphic-pressed cursor-pointer rounded-lg px-6 py-2 font-semibold"
+      (click)="board.reset()"
+    >
+      Reset Game
+    </button>
+    <button
+      type="button"
+      class="neumorphic-raised hover:neumorphic-pressed active:neumorphic-pressed cursor-pointer rounded-lg px-6 py-2 font-semibold"
+      (click)="resetScoreboard()"
+    >
+      Reset Scoreboard
+    </button>
+  </div>
 </div>
 <router-outlet />

@@ -1,0 +1,17 @@
+<div class="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+  <div class="neumorphic-raised rounded-2xl p-8 text-center flex flex-col gap-4 items-center">
+    <p class="text-2xl font-bold">Game Over</p>
+    @if (winnerLabel(); as winnerLabel) {
+      <p class="text-lg">{{ winnerLabel }} ({{ winner() }}) has won!</p>
+    } @else {
+      <p class="text-lg">It's a tie!</p>
+    }
+    <button
+      type="button"
+      class="neumorphic-raised hover:neumorphic-pressed active:neumorphic-pressed cursor-pointer rounded-lg px-6 py-2 font-semibold"
+      (click)="playAgain.emit()"
+    >
+      Play Again
+    </button>
+  </div>
+</div>

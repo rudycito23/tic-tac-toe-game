@@ -1,0 +1,21 @@
+<div class="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+  <div class="neumorphic-raised rounded-2xl p-8 text-center flex flex-col gap-4 items-center">
+    <p class="text-lg font-semibold">Are you sure?</p>
+    <div class="flex gap-4">
+      <button
+        type="button"
+        class="neumorphic-raised hover:neumorphic-pressed active:neumorphic-pressed cursor-pointer rounded-lg px-6 py-2 font-semibold"
+        (click)="confirm.emit()"
+      >
+        Yes
+      </button>
+      <button
+        type="button"
+        class="neumorphic-raised hover:neumorphic-pressed active:neumorphic-pressed cursor-pointer rounded-lg px-6 py-2 font-semibold"
+        (click)="cancel.emit()"
+      >
+        No
+      </button>
+    </div>
+  </div>
+</div>

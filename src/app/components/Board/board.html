@@ -1,11 +1,23 @@
-<div class="grid grid-cols-3 grid-rows-3 gap-2 w-72 h-72 mx-auto">
+<div
+  class="grid grid-cols-3 grid-rows-3 gap-2 w-[min(90vw,90vh,28rem)] aspect-square mx-auto transition-opacity"
+  [class.opacity-40]="disabled()"
+  [class.pointer-events-none]="disabled()"
+>
   @for (cell of cells(); track $index) {
     <button
       type="button"
-      class="flex items-center justify-center p-2 border border-gray-400 aspect-square"
+      class="flex items-center justify-center p-1 sm:p-2 md:p-3 aspect-square rounded-xl neumorphic-pressed"
       (click)="playCell($index)"
     >
       <app-visuals [mark]="cell" />
     </button>
   }
 </div>
+
+@if (isGameOver()) {
+  <app-modal [winner]="winner()" (playAgain)="reset()" />
+}
+
+@if (pendingIndex() !== null) {
+  <app-confirm-modal (confirm)="confirmPlacement()" (cancel)="cancelPlacement()" />
+}

@@ -1,3 +1,23 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+@theme {
+  --color-neu-base: #e0e5ec;
+  --color-neu-light: #ffffff;
+  --color-neu-dark: #a3b1c6;
+}
+
+@utility neumorphic-raised {
+  background-color: var(--color-neu-base);
+  box-shadow:
+    8px 8px 16px var(--color-neu-dark),
+    -8px -8px 16px var(--color-neu-light);
+}
+
+@utility neumorphic-pressed {
+  background-color: var(--color-neu-base);
+  box-shadow:
+    inset 6px 6px 12px var(--color-neu-dark),
+    inset -6px -6px 12px var(--color-neu-light);
+}
